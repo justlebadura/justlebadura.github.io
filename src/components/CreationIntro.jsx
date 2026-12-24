@@ -24,7 +24,7 @@ export default function CreationIntro() {
     const ctx = canvas.getContext('2d');
 
     const img = new Image();
-    img.src = '/images/adam-hands.jpg';
+    img.src = '/images/adam-hands.webp';
 
     let rafId = 0;
     let cancelled = false;
