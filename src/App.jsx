@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { VisitorProvider } from './context/VisitorContext';
 import Header from './components/Header';
+import CreationIntro from './components/CreationIntro';
 import ScrollToTop from './components/ScrollToTop';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -13,23 +15,26 @@ import Stack from './pages/Stack';
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="noise-overlay" aria-hidden="true" />
-        <div className="app-shell">
-          <Header />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/portfolio/:slug" element={<ProjectDetail />} />
-            <Route path="/resume" element={<Resume />} />
-            <Route path="/stack" element={<Stack />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </BrowserRouter>
+      <VisitorProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <div className="noise-overlay" aria-hidden="true" />
+          <CreationIntro />
+          <div className="app-shell">
+            <Header />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/portfolio/:slug" element={<ProjectDetail />} />
+              <Route path="/resume" element={<Resume />} />
+              <Route path="/stack" element={<Stack />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </BrowserRouter>
+      </VisitorProvider>
     </ThemeProvider>
   );
 }
