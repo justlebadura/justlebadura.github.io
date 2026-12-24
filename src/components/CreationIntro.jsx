@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useVisitor, VISITOR_PROFILES } from '../context/VisitorContext';
 
-const RAMP = ' .:-=+*#%@';
+const HAND_RAMP = ['.', ':', '-', '=', '+', '*', '%', '$', '#', '@'];
+const BG_DOTS = ['.', '·', ':', '+'];
 
-function drawHandSilhouette(ctx, side, w, h, progress) {
+function drawAdamHand(ctx, side, w, h, progress) {
   ctx.save();
-  // Converge from outer edges toward center as progress goes 0 -> 1
-  const travel = (1 - progress) * w * 0.14;
+  const travel = (1 - progress) * w * 0.16;
   if (side === 'left') {
     ctx.translate(-travel, 0);
   } else {
@@ -14,48 +14,59 @@ function drawHandSilhouette(ctx, side, w, h, progress) {
     ctx.scale(-1, 1);
   }
 
-  const cy = h * 0.48;
-  const scale = Math.min(w / 1280, h / 740) * 1.05;
-  ctx.translate(w * 0.04, cy);
-  ctx.scale(scale, scale);
+  const cy = h * 0.46;
+  const s = Math.min(w / 1280, h / 736);
+  ctx.translate(0, cy);
+  ctx.scale(s, s);
 
-  // Soft volumetric gradient for realistic ASCII shading
-  const grad = ctx.createLinearGradient(0, -140, 480, 120);
-  grad.addColorStop(0, '#1a1a1a');
-  grad.addColorStop(0.35, '#6e6e6e');
-  grad.addColorStop(0.75, '#d8d8d8');
+  // Volumetric shading gradient from wrist (dim) to fingertips (bright)
+  const grad = ctx.createLinearGradient(0, -130, 560, 120);
+  grad.addColorStop(0, '#181818');
+  grad.addColorStop(0.32, '#4a4a4a');
+  grad.addColorStop(0.65, '#a8a8a8');
+  grad.addColorStop(0.9, '#e8e8e8');
   grad.addColorStop(1, '#ffffff');
   ctx.fillStyle = grad;
 
   // Forearm & wrist
   ctx.beginPath();
-  ctx.moveTo(-120, -48);
-  ctx.quadraticCurveTo(90, -56, 220, -42);
-  ctx.quadraticCurveTo(300, -34, 345, -18);
-  // Index finger reaching out
-  ctx.quadraticCurveTo(420, -18, 495, -6);
-  ctx.quadraticCurveTo(512, 0, 495, 8);
-  ctx.quadraticCurveTo(420, 12, 352, 16);
-  // Middle / ring / pinky curl
-  ctx.quadraticCurveTo(392, 24, 412, 36);
-  ctx.quadraticCurveTo(418, 46, 398, 50);
-  ctx.quadraticCurveTo(356, 46, 326, 46);
-  ctx.quadraticCurveTo(362, 58, 374, 72);
-  ctx.quadraticCurveTo(376, 82, 355, 82);
-  ctx.quadraticCurveTo(318, 74, 290, 72);
-  // Palm & thumb
-  ctx.quadraticCurveTo(235, 84, 155, 68);
-  ctx.quadraticCurveTo(50, 56, -120, 62);
+  ctx.moveTo(-40, -58);
+  ctx.bezierCurveTo(110, -64, 210, -58, 285, -42);
+  ctx.bezierCurveTo(330, -34, 365, -24, 398, -18);
+  // Extended index finger
+  ctx.bezierCurveTo(455, -18, 515, -12, 558, -4);
+  ctx.bezierCurveTo(570, -1, 570, 8, 555, 11);
+  ctx.bezierCurveTo(508, 15, 452, 16, 405, 18);
+  // Middle finger slightly curled
+  ctx.bezierCurveTo(445, 22, 482, 30, 495, 38);
+  ctx.bezierCurveTo(502, 44, 496, 51, 482, 50);
+  ctx.bezierCurveTo(448, 46, 412, 42, 382, 42);
+  // Ring finger curled
+  ctx.bezierCurveTo(415, 50, 442, 60, 448, 70);
+  ctx.bezierCurveTo(452, 77, 442, 83, 426, 80);
+  ctx.bezierCurveTo(396, 74, 366, 68, 342, 68);
+  // Pinky curled
+  ctx.bezierCurveTo(368, 78, 386, 88, 388, 98);
+  ctx.bezierCurveTo(389, 105, 377, 108, 362, 103);
+  ctx.bezierCurveTo(334, 94, 302, 88, 272, 92);
+  // Lower palm & wrist
+  ctx.bezierCurveTo(210, 98, 120, 74, -40, 68);
   ctx.closePath();
   ctx.fill();
 
-  // Subtle thumb silhouette above/below wrist
+  // Thumb reaching slightly downward/forward
   ctx.beginPath();
-  ctx.moveTo(235, -36);
-  ctx.quadraticCurveTo(295, -68, 348, -58);
-  ctx.quadraticCurveTo(362, -52, 346, -40);
-  ctx.quadraticCurveTo(305, -32, 265, -20);
+  ctx.moveTo(285, -38);
+  ctx.bezierCurveTo(335, -66, 392, -62, 420, -48);
+  ctx.bezierCurveTo(432, -41, 426, -30, 408, -28);
+  ctx.bezierCurveTo(372, -26, 336, -22, 305, -14);
   ctx.closePath();
+  ctx.fill();
+
+  // Subtle knuckle/tendon highlights
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(355, -8, 42, 10, -0.08, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -78,7 +89,7 @@ export default function CreationIntro() {
 
     let rafId = 0;
     const startTime = performance.now();
-    const duration = 1550;
+    const duration = 1650;
 
     const renderFrame = (now) => {
       const elapsed = now - startTime;
@@ -97,18 +108,19 @@ export default function CreationIntro() {
       }
 
       offCtx.clearRect(0, 0, w, h);
-      drawHandSilhouette(offCtx, 'left', w, h, eased);
-      drawHandSilhouette(offCtx, 'right', w, h, eased);
+      drawAdamHand(offCtx, 'left', w, h, eased);
+      drawAdamHand(offCtx, 'right', w, h, eased);
 
       const imgData = offCtx.getImageData(0, 0, w, h).data;
 
       ctx.save();
       ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
 
       // Soft radial spark between fingertips
-      const glow = ctx.createRadialGradient(w / 2, h * 0.48, 2, w / 2, h * 0.48, 110);
-      glow.addColorStop(0, `rgba(255, 255, 255, ${0.14 * eased})`);
+      const glow = ctx.createRadialGradient(w / 2, h * 0.46, 2, w / 2, h * 0.46, 120);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${0.15 * eased})`);
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
@@ -118,23 +130,30 @@ export default function CreationIntro() {
       ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
       ctx.textBaseline = 'top';
 
+      let row = 0;
       for (let y = 0; y < h; y += cellH) {
+        let col = 0;
         for (let x = 0; x < w; x += cellW) {
           const idx = (y * w + x) * 4;
-          const lum = imgData[idx]; // grayscale R channel
+          const lum = imgData[idx];
           if (lum > 14) {
             const charIdx = Math.min(
-              RAMP.length - 1,
-              Math.floor((lum / 255) * (RAMP.length - 1))
+              HAND_RAMP.length - 1,
+              Math.floor((lum / 255) * (HAND_RAMP.length - 1))
             );
-            const ch = RAMP[charIdx];
-            if (ch !== ' ') {
-              const alpha = 0.2 + (lum / 255) * 0.78;
-              ctx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
-              ctx.fillText(ch, x, y);
-            }
+            const ch = HAND_RAMP[charIdx];
+            const alpha = 0.22 + (lum / 255) * 0.76;
+            ctx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
+            ctx.fillText(ch, x, y);
+          } else if ((row + col) % 3 === 0) {
+            // Subtle dim background dot matrix like lisandro-bio.pages.dev
+            const dot = BG_DOTS[(row * 7 + col * 13) % BG_DOTS.length];
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.fillText(dot, x, y);
           }
+          col++;
         }
+        row++;
       }
 
       ctx.restore();
