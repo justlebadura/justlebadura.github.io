@@ -117,7 +117,7 @@ export default function CreationIntro() {
         hctx.fillRect(0, 0, hc.width, hc.height);
 
         const px = W / 2;
-        const py = Math.round(H * 0.45);
+        const py = Math.round(H * 0.5);
         midYScreen = py;
         const avail = px;
         const grow = 1 + 0.9 * (1 - smooth(420, 900, W));
