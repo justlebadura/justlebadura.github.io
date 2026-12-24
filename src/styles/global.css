@@ -1305,6 +1305,16 @@ img {
     padding: 20px 22px;
   }
 
+  .bento-card {
+    background: rgba(255, 255, 255, 0.085);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  [data-theme='light'] .bento-card {
+    background: rgba(0, 0, 0, 0.065);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
   .home-card-stack {
     min-height: 120px;
   }
