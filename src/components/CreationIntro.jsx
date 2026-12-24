@@ -122,22 +122,22 @@ export default function CreationIntro() {
         const avail = px;
         const grow = 1 + 0.9 * (1 - smooth(420, 900, W));
         const s = Math.min((avail * 1.04 * grow) / tipL[0], (H * 0.46) / handH, 1.35);
-        const midY = (tipL[1] + tipR[1]) / 2;
-        const L = { x: px, y: py + (tipL[1] - midY) * s };
-        const R = { x: px, y: py + (tipR[1] - midY) * s };
+        const topY = py - (ph * s) / 2;
+        const L = { x: px, y: topY };
+        const R = { x: px, y: topY };
 
         hctx.imageSmoothingQuality = 'high';
         hctx.save();
         hctx.translate(L.x, L.y);
         hctx.scale(s, s);
-        hctx.translate(-tipL[0], -tipL[1]);
+        hctx.translate(-tipL[0], 0);
         hctx.drawImage(pcv, 0, 0, splitX, ph, 0, 0, splitX, ph);
         hctx.restore();
 
         hctx.save();
         hctx.translate(R.x, R.y);
         hctx.scale(s, s);
-        hctx.translate(-tipR[0], -tipR[1]);
+        hctx.translate(-tipR[0], 0);
         hctx.drawImage(pcv, splitX, 0, pw - splitX, ph, splitX, 0, pw - splitX, ph);
         hctx.restore();
 
