@@ -1,8 +1,71 @@
 import { useEffect, useRef, useState } from 'react';
-import { useVisitor, VISITOR_PROFILES } from '../context/VisitorContext';
 
-const HAND_RAMP = ['.', ':', '-', '=', '+', '*', '%', '$', '#', '@'];
-const BG_DOTS = ['.', '·', ':', '+'];
+const BASE = ['.', '·', ':', '+'];
+const CODE = ['/', '\\', '|', '<', '>', '{', '}', '(', ')', '[', ']', ';', '*', '_', '=', '+', '0', '1', '$'];
+const HAND = ['.', ':', '-', '=', '+', '*', '%', '$', '#', '@'];
+
+// 3D Simplex Noise (matching lisandro-bio.pages.dev)
+const grad3 = new Float32Array([
+  1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0,
+  1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1,
+  0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1,
+]);
+const perm = new Uint8Array(512);
+const pm12 = new Uint8Array(512);
+(() => {
+  const p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  let s = 20261022;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 255; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    const t = p[i];
+    p[i] = p[j];
+    p[j] = t;
+  }
+  for (let i = 0; i < 512; i++) {
+    perm[i] = p[i & 255];
+    pm12[i] = perm[i] % 12;
+  }
+})();
+
+const F3 = 1 / 3;
+const G3 = 1 / 6;
+
+function noise3(x, y, z) {
+  const s = (x + y + z) * F3;
+  const i = Math.floor(x + s);
+  const j = Math.floor(y + s);
+  const k = Math.floor(z + s);
+  const t = (i + j + k) * G3;
+  const x0 = x - (i - t);
+  const y0 = y - (j - t);
+  const z0 = z - (k - t);
+  let i1, j1, k1, i2, j2, k2;
+  if (x0 >= y0) {
+    if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+    else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1; }
+    else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1; }
+  } else {
+    if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1; }
+    else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1; }
+    else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+  }
+  const x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
+  const x2 = x0 - i2 + 2 * G3, y2 = y0 - j2 + 2 * G3, z2 = z0 - k2 + 2 * G3;
+  const x3 = x0 - 1 + 3 * G3, y3 = y0 - 1 + 3 * G3, z3 = z0 - 1 + 3 * G3;
+  const ii = i & 255, jj = j & 255, kk = k & 255;
+  let n = 0, tt, g;
+  tt = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+  if (tt > 0) { g = pm12[ii + perm[jj + perm[kk]]] * 3; tt *= tt; n += tt * tt * (grad3[g] * x0 + grad3[g + 1] * y0 + grad3[g + 2] * z0); }
+  tt = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+  if (tt > 0) { g = pm12[ii + i1 + perm[jj + j1 + perm[kk + k1]]] * 3; tt *= tt; n += tt * tt * (grad3[g] * x1 + grad3[g + 1] * y1 + grad3[g + 2] * z1); }
+  tt = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+  if (tt > 0) { g = pm12[ii + i2 + perm[jj + j2 + perm[kk + k2]]] * 3; tt *= tt; n += tt * tt * (grad3[g] * x2 + grad3[g + 1] * y2 + grad3[g + 2] * z2); }
+  tt = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+  if (tt > 0) { g = pm12[ii + 1 + perm[jj + 1 + perm[kk + 1]]] * 3; tt *= tt; n += tt * tt * (grad3[g] * x3 + grad3[g + 1] * y3 + grad3[g + 2] * z3); }
+  return 32 * n;
+}
 
 function drawAdamHand(ctx, side, w, h, progress) {
   ctx.save();
@@ -19,7 +82,6 @@ function drawAdamHand(ctx, side, w, h, progress) {
   ctx.translate(0, cy);
   ctx.scale(s, s);
 
-  // Volumetric shading gradient from wrist (dim) to fingertips (bright)
   const grad = ctx.createLinearGradient(0, -130, 560, 120);
   grad.addColorStop(0, '#181818');
   grad.addColorStop(0.32, '#4a4a4a');
@@ -28,33 +90,26 @@ function drawAdamHand(ctx, side, w, h, progress) {
   grad.addColorStop(1, '#ffffff');
   ctx.fillStyle = grad;
 
-  // Forearm & wrist
   ctx.beginPath();
   ctx.moveTo(-40, -58);
   ctx.bezierCurveTo(110, -64, 210, -58, 285, -42);
   ctx.bezierCurveTo(330, -34, 365, -24, 398, -18);
-  // Extended index finger
   ctx.bezierCurveTo(455, -18, 515, -12, 558, -4);
   ctx.bezierCurveTo(570, -1, 570, 8, 555, 11);
   ctx.bezierCurveTo(508, 15, 452, 16, 405, 18);
-  // Middle finger slightly curled
   ctx.bezierCurveTo(445, 22, 482, 30, 495, 38);
   ctx.bezierCurveTo(502, 44, 496, 51, 482, 50);
   ctx.bezierCurveTo(448, 46, 412, 42, 382, 42);
-  // Ring finger curled
   ctx.bezierCurveTo(415, 50, 442, 60, 448, 70);
   ctx.bezierCurveTo(452, 77, 442, 83, 426, 80);
   ctx.bezierCurveTo(396, 74, 366, 68, 342, 68);
-  // Pinky curled
   ctx.bezierCurveTo(368, 78, 386, 88, 388, 98);
   ctx.bezierCurveTo(389, 105, 377, 108, 362, 103);
   ctx.bezierCurveTo(334, 94, 302, 88, 272, 92);
-  // Lower palm & wrist
   ctx.bezierCurveTo(210, 98, 120, 74, -40, 68);
   ctx.closePath();
   ctx.fill();
 
-  // Thumb reaching slightly downward/forward
   ctx.beginPath();
   ctx.moveTo(285, -38);
   ctx.bezierCurveTo(335, -66, 392, -62, 420, -48);
@@ -63,23 +118,23 @@ function drawAdamHand(ctx, side, w, h, progress) {
   ctx.closePath();
   ctx.fill();
 
-  // Subtle knuckle/tendon highlights
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(355, -8, 42, 10, -0.08, 0, Math.PI * 2);
-  ctx.fill();
-
   ctx.restore();
 }
 
 export default function CreationIntro() {
-  const { hasChosen, setVisitorType } = useVisitor();
   const canvasRef = useRef(null);
   const [percent, setPercent] = useState(0);
-  const [opened, setOpened] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [done, setDone] = useState(() => {
+    try {
+      return sessionStorage.getItem('portfolio-intro-done') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    if (hasChosen) return undefined;
+    if (done) return undefined;
 
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -89,12 +144,13 @@ export default function CreationIntro() {
 
     let rafId = 0;
     const startTime = performance.now();
-    const duration = 1650;
+    const duration = 1750;
 
     const renderFrame = (now) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
       const eased = 1 - Math.pow(1 - t, 3);
+      const timeSec = elapsed * 0.001;
       setPercent(Math.round(eased * 100));
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -118,9 +174,8 @@ export default function CreationIntro() {
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
 
-      // Soft radial spark between fingertips
-      const glow = ctx.createRadialGradient(w / 2, h * 0.46, 2, w / 2, h * 0.46, 120);
-      glow.addColorStop(0, `rgba(255, 255, 255, ${0.15 * eased})`);
+      const glow = ctx.createRadialGradient(w / 2, h * 0.46, 2, w / 2, h * 0.46, 125);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${0.16 * eased})`);
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
@@ -136,20 +191,33 @@ export default function CreationIntro() {
         for (let x = 0; x < w; x += cellW) {
           const idx = (y * w + x) * 4;
           const lum = imgData[idx];
+          const n = noise3(col * 0.08, row * 0.08, timeSec * 1.15);
+
           if (lum > 14) {
-            const charIdx = Math.min(
-              HAND_RAMP.length - 1,
-              Math.floor((lum / 255) * (HAND_RAMP.length - 1))
-            );
-            const ch = HAND_RAMP[charIdx];
-            const alpha = 0.22 + (lum / 255) * 0.76;
-            ctx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
-            ctx.fillText(ch, x, y);
-          } else if ((row + col) % 3 === 0) {
-            // Subtle dim background dot matrix like lisandro-bio.pages.dev
-            const dot = BG_DOTS[(row * 7 + col * 13) % BG_DOTS.length];
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-            ctx.fillText(dot, x, y);
+            // Animated ASCII shading + subtle code glyphs along edges
+            const norm = lum / 255;
+            if (norm < 0.25 && n > 0.35) {
+              const codeIdx = Math.abs(Math.floor((n + 1) * 9.5)) % CODE.length;
+              ctx.fillStyle = `rgba(236, 236, 236, ${(0.18 + norm * 0.5).toFixed(2)})`;
+              ctx.fillText(CODE[codeIdx], x, y);
+            } else {
+              const jitter = n * 0.14;
+              const charIdx = Math.max(
+                0,
+                Math.min(HAND.length - 1, Math.floor((norm + jitter) * (HAND.length - 1)))
+              );
+              const alpha = 0.22 + norm * 0.76;
+              ctx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
+              ctx.fillText(HAND[charIdx], x, y);
+            }
+          } else {
+            // Breathing simplex-noise background dot matrix
+            const b = n * 0.5 + 0.5;
+            if (b > 0.42 && (row + col) % 2 === 0) {
+              const dot = BASE[Math.floor(b * BASE.length) % BASE.length];
+              ctx.fillStyle = `rgba(255, 255, 255, ${(0.03 + b * 0.05).toFixed(3)})`;
+              ctx.fillText(dot, x, y);
+            }
           }
           col++;
         }
@@ -161,50 +229,33 @@ export default function CreationIntro() {
       if (t < 1) {
         rafId = requestAnimationFrame(renderFrame);
       } else {
-        setTimeout(() => setOpened(true), 180);
+        setTimeout(() => {
+          setOpening(true);
+          setTimeout(() => {
+            try {
+              sessionStorage.setItem('portfolio-intro-done', '1');
+            } catch {
+              // ignore storage errors
+            }
+            setDone(true);
+          }, 750);
+        }, 180);
       }
     };
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [hasChosen]);
+  }, [done]);
 
-  if (hasChosen) return null;
+  if (done) return null;
 
   return (
     <div
-      className={`creation-intro${opened ? ' is-open' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Welcome — select your profile"
+      className={`creation-intro${opening ? ' is-open' : ''}`}
+      aria-hidden="true"
     >
-      <canvas ref={canvasRef} className="creation-canvas" aria-hidden="true" />
-
-      <div className="creation-counter" aria-hidden="true">
-        {percent} %
-      </div>
-
-      <div className="creation-prompt">
-        <span className="creation-kicker">Libardo Argumedo · Portfolio</span>
-        <h2 className="creation-title">Before we begin — who are you?</h2>
-        <p className="creation-subtitle">
-          I&apos;ll tailor the highlights, projects, and focus to what you&apos;re looking for.
-        </p>
-
-        <div className="creation-choices">
-          {Object.values(VISITOR_PROFILES).map((profile) => (
-            <button
-              key={profile.id}
-              type="button"
-              className="bento-card creation-choice-btn"
-              onClick={() => setVisitorType(profile.id)}
-            >
-              <span className="creation-choice-title">{profile.label}</span>
-              <span className="creation-choice-desc">{profile.tagline}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <canvas ref={canvasRef} className="creation-canvas" />
+      <div className="creation-counter">{percent} %</div>
     </div>
   );
 }

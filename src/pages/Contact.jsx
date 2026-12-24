@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { portfolioData } from '../data/portfolio';
-import { useVisitor } from '../context/VisitorContext';
 import Footer from '../components/Footer';
 import RollingText from '../components/RollingText';
 
@@ -20,7 +19,6 @@ function CheckIcon() {
 
 export default function Contact() {
   const { profile, contact } = portfolioData;
-  const { activeProfile } = useVisitor();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [services, setServices] = useState([]);
@@ -82,7 +80,7 @@ export default function Contact() {
       <main className="subpage">
         <section className="contact-layout">
           <div className="contact-left">
-            <h1 className="contact-heading">{activeProfile.contactHeading || contact.heading}</h1>
+            <h1 className="contact-heading">{contact.heading}</h1>
 
             <div className="contact-direct-list">
               <div className="contact-direct-item">
@@ -197,7 +195,7 @@ export default function Contact() {
 
                 <div className="availability-badge">
                   <span className="availability-dot" aria-hidden="true" />
-                  <span>{activeProfile.availability || profile.availability}</span>
+                  <span>{profile.availability}</span>
                 </div>
               </div>
 

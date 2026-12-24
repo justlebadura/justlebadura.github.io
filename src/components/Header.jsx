@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { portfolioData } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
-import { useVisitor } from '../context/VisitorContext';
 import RollingText from './RollingText';
 
 function formatClock(timezone) {
@@ -28,7 +27,6 @@ function formatClock(timezone) {
 export default function Header() {
   const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { activeProfile, hasChosen, setVisitorType } = useVisitor();
   const { profile } = portfolioData;
   const [time, setTime] = useState(() => formatClock(profile.timezone));
 
@@ -61,20 +59,10 @@ export default function Header() {
           </Link>
         )}
 
-        <span className="header-role">{activeProfile.homeRole || profile.role}</span>
+        <span className="header-role">{profile.role}</span>
       </div>
 
       <div className="header-right">
-        {hasChosen && (
-          <button
-            type="button"
-            className="header-persona-btn"
-            onClick={() => setVisitorType(null)}
-            title="Switch visitor view"
-          >
-            {activeProfile.label} ↺
-          </button>
-        )}
         <span className="header-clock">
           {profile.city} • {time}
         </span>
