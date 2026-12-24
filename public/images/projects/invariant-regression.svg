@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <rect width="1600" height="900" fill="#0B0C0E"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1">
+    <path d="M120 180H1480M120 330H1480M120 480H1480M120 630H1480"/>
+    <path d="M320 120V680M640 120V680M960 120V680M1280 120V680"/>
+  </g>
+  <path d="M160 560C310 540 390 250 580 260C770 270 830 520 1030 490C1230 460 1310 210 1440 190" stroke="#CCF500" stroke-width="5" stroke-linecap="round"/>
+  <path d="M160 520C330 490 420 310 610 320C800 330 860 470 1050 450C1240 430 1320 260 1440 240" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="8 8"/>
+  <text x="110" y="775" fill="#FFFFFF" font-family="sans-serif" font-size="52" font-weight="600">Invariant Regression &amp; System Identification</text>
+  <text x="110" y="822" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="26">Dynamical Systems · Python · Structural Invariants</text>
+</svg>

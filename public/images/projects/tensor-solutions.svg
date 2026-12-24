@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#CCF500" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B0C0E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#0B0C0E"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g opacity="0.12" stroke="#FFFFFF" stroke-width="1">
+    <path d="M0 150H1600M0 300H1600M0 450H1600M0 600H1600M0 750H1600"/>
+    <path d="M200 0V900M400 0V900M600 0V900M800 0V900M1000 0V900M1200 0V900M1400 0V900"/>
+  </g>
+  <!-- Browser / Platform Frame -->
+  <rect x="220" y="110" width="1160" height="540" rx="28" fill="#121418" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="268" cy="148" r="7" fill="#FFFFFF" fill-opacity="0.25"/>
+  <circle cx="292" cy="148" r="7" fill="#FFFFFF" fill-opacity="0.25"/>
+  <circle cx="316" cy="148" r="7" fill="#FFFFFF" fill-opacity="0.25"/>
+  <rect x="640" y="136" width="320" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="800" y="153" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.55" font-family="sans-serif" font-size="14">besttensor.tech</text>
+  <line x1="220" y1="184" x2="1380" y2="184" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <!-- Hero Content Inside Frame -->
+  <rect x="280" y="232" width="170" height="32" rx="16" fill="#CCF500" fill-opacity="0.14" stroke="#CCF500" stroke-opacity="0.4"/>
+  <text x="365" y="253" text-anchor="middle" fill="#CCF500" font-family="sans-serif" font-size="15" font-weight="600">AI &amp; SOFTWARE</text>
+  <text x="280" y="340" fill="#FFFFFF" font-family="sans-serif" font-size="68" font-weight="600" letter-spacing="-2">Tensor Solutions</text>
+  <text x="280" y="392" fill="#FFFFFF" fill-opacity="0.55" font-family="sans-serif" font-size="24">Applied AI, Data Systems &amp; Dual-Market Engineering (CO / Global)</text>
+  <!-- Metric Pills -->
+  <rect x="280" y="445" width="230" height="130" rx="20" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="308" y="488" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="16">MARKETS</text>
+  <text x="308" y="538" fill="#FFFFFF" font-family="sans-serif" font-size="34" font-weight="600">ES · EN</text>
+  <rect x="535" y="445" width="250" height="130" rx="20" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="563" y="488" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="16">FOCUS</text>
+  <text x="563" y="538" fill="#CCF500" font-family="sans-serif" font-size="34" font-weight="600">AI + Data</text>
+  <rect x="810" y="445" width="250" height="130" rx="20" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="838" y="488" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="16">ROLE</text>
+  <text x="838" y="538" fill="#FFFFFF" font-family="sans-serif" font-size="34" font-weight="600">Founder</text>
+  <!-- Bottom Caption -->
+  <text x="110" y="775" fill="#FFFFFF" font-family="sans-serif" font-size="52" font-weight="600">Tensor Solutions S.A.S.</text>
+  <text x="110" y="822" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="26">Founder &amp; AI Engineer · besttensor.tech</text>
+</svg>

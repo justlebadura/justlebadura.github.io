@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 825" fill="none">
+  <rect width="1200" height="825" fill="#0B0C0E"/>
+  <path d="M600 135L790 218V360C790 475 708 562 600 602C492 562 410 475 410 360V218L600 135Z" fill="#FFFFFF" fill-opacity="0.04" stroke="#CCF500" stroke-width="4"/>
+  <path d="M538 365L582 410L668 312" stroke="#CCF500" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="90" y="720" fill="#FFFFFF" font-family="sans-serif" font-size="44" font-weight="600">Safeway</text>
+  <text x="90" y="762" fill="#FFFFFF" fill-opacity="0.5" font-family="sans-serif" font-size="24">Datos al Ecosistema 2026 · MinTIC Colombia</text>
+</svg>
