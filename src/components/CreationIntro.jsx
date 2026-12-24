@@ -125,13 +125,7 @@ export default function CreationIntro() {
   const rightCanvasRef = useRef(null);
   const [percent, setPercent] = useState(0);
   const [opening, setOpening] = useState(false);
-  const [done, setDone] = useState(() => {
-    try {
-      return sessionStorage.getItem('portfolio-intro-done') === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     if (done) return undefined;
@@ -244,11 +238,6 @@ export default function CreationIntro() {
         setTimeout(() => {
           setOpening(true);
           setTimeout(() => {
-            try {
-              sessionStorage.setItem('portfolio-intro-done', '1');
-            } catch {
-              // ignore storage errors
-            }
             setDone(true);
           }, 850);
         }, 160);
