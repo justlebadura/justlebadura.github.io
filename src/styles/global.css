@@ -1351,18 +1351,41 @@ img {
   background: var(--surface-hover);
 }
 
-/* Creation of Adam ASCII Canvas Intro Overlay */
+/* Creation of Adam ASCII Curtain Intro */
 .creation-intro {
   position: fixed;
   inset: 0;
   z-index: 950;
-  background: #000000;
-  color: #ececec;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  pointer-events: auto;
   overflow: hidden;
-  padding: 24px;
+}
+
+.creation-intro.is-open {
+  pointer-events: none;
+}
+
+.creation-curtain {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.creation-curtain-left {
+  clip-path: inset(0 50% 0 0);
+}
+
+.creation-curtain-right {
+  clip-path: inset(0 0 0 50%);
+}
+
+.creation-intro.is-open .creation-curtain-left {
+  transform: translateX(-100%);
+}
+
+.creation-intro.is-open .creation-curtain-right {
+  transform: translateX(100%);
 }
 
 .creation-canvas {
@@ -1370,13 +1393,8 @@ img {
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
   pointer-events: none;
-  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s var(--ease-out);
-}
-
-.creation-intro.is-open .creation-canvas {
-  transform: scale(1.18);
-  opacity: 0.14;
 }
 
 .creation-counter {

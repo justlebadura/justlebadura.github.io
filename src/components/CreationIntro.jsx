@@ -4,7 +4,6 @@ const BASE = ['.', '·', ':', '+'];
 const CODE = ['/', '\\', '|', '<', '>', '{', '}', '(', ')', '[', ']', ';', '*', '_', '=', '+', '0', '1', '$'];
 const HAND = ['.', ':', '-', '=', '+', '*', '%', '$', '#', '@'];
 
-// 3D Simplex Noise (matching lisandro-bio.pages.dev)
 const grad3 = new Float32Array([
   1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0,
   1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1,
@@ -122,7 +121,8 @@ function drawAdamHand(ctx, side, w, h, progress) {
 }
 
 export default function CreationIntro() {
-  const canvasRef = useRef(null);
+  const leftCanvasRef = useRef(null);
+  const rightCanvasRef = useRef(null);
   const [percent, setPercent] = useState(0);
   const [opening, setOpening] = useState(false);
   const [done, setDone] = useState(() => {
@@ -136,9 +136,14 @@ export default function CreationIntro() {
   useEffect(() => {
     if (done) return undefined;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-    const ctx = canvas.getContext('2d');
+    const leftCanvas = leftCanvasRef.current;
+    const rightCanvas = rightCanvasRef.current;
+    if (!leftCanvas || !rightCanvas) return undefined;
+
+    const leftCtx = leftCanvas.getContext('2d');
+    const rightCtx = rightCanvas.getContext('2d');
+    const master = document.createElement('canvas');
+    const mCtx = master.getContext('2d');
     const offscreen = document.createElement('canvas');
     const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
 
@@ -156,9 +161,13 @@ export default function CreationIntro() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
       const h = window.innerHeight;
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
+      if (master.width !== w * dpr || master.height !== h * dpr) {
+        master.width = w * dpr;
+        master.height = h * dpr;
+        leftCanvas.width = w * dpr;
+        leftCanvas.height = h * dpr;
+        rightCanvas.width = w * dpr;
+        rightCanvas.height = h * dpr;
         offscreen.width = w;
         offscreen.height = h;
       }
@@ -169,21 +178,21 @@ export default function CreationIntro() {
 
       const imgData = offCtx.getImageData(0, 0, w, h).data;
 
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, w, h);
+      mCtx.save();
+      mCtx.scale(dpr, dpr);
+      mCtx.fillStyle = '#000000';
+      mCtx.fillRect(0, 0, w, h);
 
-      const glow = ctx.createRadialGradient(w / 2, h * 0.46, 2, w / 2, h * 0.46, 125);
+      const glow = mCtx.createRadialGradient(w / 2, h * 0.46, 2, w / 2, h * 0.46, 125);
       glow.addColorStop(0, `rgba(255, 255, 255, ${0.16 * eased})`);
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
+      mCtx.fillStyle = glow;
+      mCtx.fillRect(0, 0, w, h);
 
       const cellW = 8;
       const cellH = 13;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-      ctx.textBaseline = 'top';
+      mCtx.font = '11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      mCtx.textBaseline = 'top';
 
       let row = 0;
       for (let y = 0; y < h; y += cellH) {
@@ -194,12 +203,11 @@ export default function CreationIntro() {
           const n = noise3(col * 0.08, row * 0.08, timeSec * 1.15);
 
           if (lum > 14) {
-            // Animated ASCII shading + subtle code glyphs along edges
             const norm = lum / 255;
             if (norm < 0.25 && n > 0.35) {
               const codeIdx = Math.abs(Math.floor((n + 1) * 9.5)) % CODE.length;
-              ctx.fillStyle = `rgba(236, 236, 236, ${(0.18 + norm * 0.5).toFixed(2)})`;
-              ctx.fillText(CODE[codeIdx], x, y);
+              mCtx.fillStyle = `rgba(236, 236, 236, ${(0.18 + norm * 0.5).toFixed(2)})`;
+              mCtx.fillText(CODE[codeIdx], x, y);
             } else {
               const jitter = n * 0.14;
               const charIdx = Math.max(
@@ -207,16 +215,15 @@ export default function CreationIntro() {
                 Math.min(HAND.length - 1, Math.floor((norm + jitter) * (HAND.length - 1)))
               );
               const alpha = 0.22 + norm * 0.76;
-              ctx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
-              ctx.fillText(HAND[charIdx], x, y);
+              mCtx.fillStyle = `rgba(236, 236, 236, ${alpha.toFixed(2)})`;
+              mCtx.fillText(HAND[charIdx], x, y);
             }
           } else {
-            // Breathing simplex-noise background dot matrix
             const b = n * 0.5 + 0.5;
             if (b > 0.42 && (row + col) % 2 === 0) {
               const dot = BASE[Math.floor(b * BASE.length) % BASE.length];
-              ctx.fillStyle = `rgba(255, 255, 255, ${(0.03 + b * 0.05).toFixed(3)})`;
-              ctx.fillText(dot, x, y);
+              mCtx.fillStyle = `rgba(255, 255, 255, ${(0.03 + b * 0.05).toFixed(3)})`;
+              mCtx.fillText(dot, x, y);
             }
           }
           col++;
@@ -224,7 +231,12 @@ export default function CreationIntro() {
         row++;
       }
 
-      ctx.restore();
+      mCtx.restore();
+
+      leftCtx.clearRect(0, 0, leftCanvas.width, leftCanvas.height);
+      leftCtx.drawImage(master, 0, 0);
+      rightCtx.clearRect(0, 0, rightCanvas.width, rightCanvas.height);
+      rightCtx.drawImage(master, 0, 0);
 
       if (t < 1) {
         rafId = requestAnimationFrame(renderFrame);
@@ -238,8 +250,8 @@ export default function CreationIntro() {
               // ignore storage errors
             }
             setDone(true);
-          }, 750);
-        }, 180);
+          }, 850);
+        }, 160);
       }
     };
 
@@ -250,11 +262,13 @@ export default function CreationIntro() {
   if (done) return null;
 
   return (
-    <div
-      className={`creation-intro${opening ? ' is-open' : ''}`}
-      aria-hidden="true"
-    >
-      <canvas ref={canvasRef} className="creation-canvas" />
+    <div className={`creation-intro${opening ? ' is-open' : ''}`} aria-hidden="true">
+      <div className="creation-curtain creation-curtain-left">
+        <canvas ref={leftCanvasRef} className="creation-canvas" />
+      </div>
+      <div className="creation-curtain creation-curtain-right">
+        <canvas ref={rightCanvasRef} className="creation-canvas" />
+      </div>
       <div className="creation-counter">{percent} %</div>
     </div>
   );
