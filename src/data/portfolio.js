@@ -19,10 +19,9 @@ export const portfolioData = {
     role: 'Data Scientist & AI Engineer',
     city: 'Valledupar',
     timezone: 'America/Bogota',
-    // Reemplaza por tu correo y teléfono reales cuando quieras publicarlo
-    email: 'hello@libardoargumedo.com',
-    phone: '+57 300 000 0000',
-    phoneHref: 'tel:+573000000000',
+    email: 'libardoenriqueargumedomejia@gmail.com',
+    phone: '+57 320 8949441',
+    phoneHref: 'tel:+573208949441',
     // Reemplaza este enlace cuando subas tu CV en PDF a `public/`
     resumeUrl: '/certificates/datacamp-associate-data-scientist.pdf',
     availability: 'Available for data & AI projects',
